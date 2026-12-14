@@ -162,7 +162,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .seg3 label{position:relative;display:block;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--bg)}
 .seg3 input{position:absolute;opacity:0}
 .seg3 b{display:block;font-size:15px}
-.seg3 small{font-size:13px;color:var(--mute)}
+.seg3 small{display:block;font-size:13px;color:var(--mute)}
+.seg3 .pv{font-size:12px;margin-top:2px}
 .seg3 label:has(input:checked){border-color:var(--acc);background:var(--accS)}
 .seg3 label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .tag:empty{display:none}
@@ -194,8 +195,8 @@ details.rules>summary small{font-weight:400;color:var(--mute);font-size:13px}
     <p class="hint" id="prefHint">還沒選之前，先以「多拿錢」計算。</p>
     <details class="more"><summary>自己微調</summary>
       <label for="vRange" style="font-size:14px;color:var(--mute)" id="vLbl"></label>
-      <div class="vrow"><input type="range" id="vRange" min="0" max="4000" step="50"><output class="num" id="vOut" for="vRange"></output></div>
-      <p class="hint">數字越高代表越需要放假，建議就會多休。</p>
+      <div class="vrow"><input type="range" id="vRange" min="0" max="3000" step="50"><output class="num" id="vOut" for="vRange"></output></div>
+      <p class="hint">算法：多休一天的代價＝換錢日薪減休假補助（全年前 10 天、超過 10 天各一個價）。三個選項的金額依各人月薪自動算：「兩者平衡」取兩個代價的中間值，所以只休前 10 天；「多放假」比較高的代價再多 200 元，所以全部休。拉動下方滑桿可自訂金額。</p>
     </details>
 
     <details class="rules"><summary>公司規則 <small>依115年公文預設，通常不用改</small></summary>
@@ -280,6 +281,9 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <footer class="wrap">
   <b id="ver2"></b>
   <ul>
+    <li>v3.3：偏好三選項改依各人月薪自動算金額：多拿錢＝全部換錢、兩者平衡＝只休前 10 天、多放假＝全部休；選項下顯示各人對應金額。</li>
+    <li>v3.2：偏好改為直接問「每多休一天，願意少拿多少錢」（多拿錢 0／兩者平衡 1,200／多放假 2,000），無異曲線改為直線，算法更直觀。</li>
+    <li>v3.1：偏好的算法說明寫進「自己微調」；「為什麼這樣安排比較好」精簡成結論、為什麼、遞延三段，結論放最前面，金額統一用「今年可領」。</li>
     <li>v3.0：依實際規定重建架構：沒有最低須休天數；年底沒休的每一天可自選換錢或遞延；遞延天數明年先休掉，與今年已休天數合計前 10 天每天 1,600 元、其餘 600 元，明年底領。移除「公司規則」中的處理方式選項與最低天數欄位。</li>
     <li>v2.18：依實際規定移除「作廢」：年底沒休的假只有遞延或換錢兩條路；至少要休的天數沒休完會自動遞延，其餘換錢。</li>
     <li>v2.17：「只看錢」時無異曲線的說明文字移到線的左上方，不再和預算線、建議點重疊。</li>
@@ -311,7 +315,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 
 <script>
 {
-const VER='v3.0',KEY='leave-iso-v3';
+const VER='v3.3',KEY='leave-iso-v3';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VER;$('ver2').textContent='休假獎金試算 '+VER+' 更新紀錄';
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
@@ -320,12 +324,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const RULES={div:30,total:28,minD:14,dmax:28,t1d:10,t1:1600,t2:600,dv:600,retRate:1200,mode:'free'};
 const D=()=>({name:'',salary:68452,taken:0,ret:0,v:0,...RULES});
 let st={tab:0,p:[{...D(),name:'試算者 A'},{...D(),name:'試算者 B',salary:55000}],plan:[null,null]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>{const r={...D(),...q};r.mode='free';if(r.dmax==14)r.dmax=28;if(!(r.done||[]).includes('pref'))r.v=0;return r});s.plan=s.ver==VER?s.p.map((_,i)=>(s.plan||[])[i]||null):s.p.map(()=>null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>{const r={...D(),...q};if(!r.pk)r.pk=r.v>=2000?'leave':r.v>=1000?'balance':'money';r.mode='free';if(r.dmax==14)r.dmax=28;if(!(r.done||[]).includes('pref'))r.v=0;return r});s.plan=s.ver==VER?s.p.map((_,i)=>(s.plan||[])[i]||null):s.p.map(()=>null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
 const save=()=>{st.ver=VER;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const P=()=>st.p[st.tab];
 
 const MODES=[['defer','沒休完的遞延','至少要休的天數沒休完，就遞延到明年；其餘換錢'],['cash','全部可換錢','沒有最低天數，沒休的全部換錢']];
-const PREFS=[[0,'多拿錢','能換錢的都換錢'],[1500,'兩者平衡','多休一天要夠值得才休'],[3000,'多放假','願意少拿一些錢換假期']];
+const PREFS=[['money','多拿錢','全部換錢'],['balance','兩者平衡','只休前 10 天高額區，其餘換錢'],['leave','多放假','全部休掉']];
+const vOf=p=>{const dw=p.div?p.salary/p.div:0,c1=Math.max(dw-p.t1,0),c2=Math.max(dw-p.t2,0);return{money:0,balance:Math.round((c1+c2)/2),leave:Math.round(c2+200),custom:p.v}[p.pk||'money']??0};
 const COL={E:'var(--cE)',F:'var(--cF)',C:'var(--cC)',Z:'var(--cZ)',T:'var(--cT)'};
 
 /* ---------- model ---------- */
@@ -336,10 +341,10 @@ const defVal=(p,E,F)=>{const q=Math.max(p.t1d-(p.taken+E),0);return Math.min(F,q
 function ev(p,E,F,c){
   const R=c.R,C=H(R-E-F),ok=C>=-1e-9&&F<=p.dmax+1e-9;
   const s=sub(p,p.taken+E),cash=C*c.dw,def=defVal(p,E,F),retV=p.ret*p.retRate,money=s+cash+def+retV,T=p.taken+E+F;
-  return{E,F,C,Z:0,s,cash,def,retV,money,T,ok,U:money+c.a*Math.log(1+T)};
+  return{E,F,C,Z:0,s,cash,def,retV,money,T,ok,U:money+c.a*T-1e-3*T};
 }
 function calc(p){
-  const c={dw:p.div?p.salary/p.div:0,a:p.v*(p.minD+1),R:Math.max(H(p.total-p.taken),0)};
+  const c={dw:p.div?p.salary/p.div:0,a:vOf(p),R:Math.max(H(p.total-p.taken),0)};
   const all=[];
   for(let E=0;E<=c.R+1e-9;E+=.5)for(let F=0;F<=c.R-E+1e-9;F+=.5){const r=ev(p,E,F,c);if(r.ok)all.push(r)}
   if(!all.length)all.push(ev(p,c.R,0,c));
@@ -373,9 +378,9 @@ const RULEF=[['dmax','最多可遞延','天'],['div','日薪＝月薪 ÷','' ],[
 const fieldHTML=([k,l,u,t])=>`<div class="f" id="w_${k}"><label for="f_${k}">${l}<span class="tag"></span></label><div class="box">${t=='step'||t=='step1'?`<button type="button" data-d="${t=='step1'?-1:-0.5}" data-k="${k}" aria-label="${l}減少">−</button>`:''}<input id="f_${k}" data-k="${k}" type="${t=='text'?'text':'number'}" ${t=='text'?'':'inputmode="decimal" step="0.5" min="0"'}>${u?`<u>${u}</u>`:''}${t=='step'||t=='step1'?`<button type="button" data-d="${t=='step1'?1:0.5}" data-k="${k}" aria-label="${l}增加">＋</button>`:''}</div></div>`;
 $('fBasic').innerHTML=BASIC.map(fieldHTML).join('');
 $('fRules').innerHTML=RULEF.map(fieldHTML).join('');
-$('prefBox').innerHTML=PREFS.map(([v,l,d])=>`<label><input type="radio" name="pref" value="${v}"><b>${l}</b><small>${d}</small></label>`).join('');
+$('prefBox').innerHTML=PREFS.map(([v,l,d])=>`<label><input type="radio" name="pref" value="${v}"><b>${l}</b><small>${d}</small><small class="pv" data-pk="${v}"></small></label>`).join('');
 function fillInputs(){const p=P();[...BASIC,...RULEF].forEach(([k])=>$('f_'+k).value=p[k]);
-  document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);$('vRange').value=p.v}
+  document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&r.value==p.pk);$('vRange').value=vOf(p)}
 
 const REQ=[['salary','月薪'],['taken','今年已休天數'],['ret','去年保留天數'],['pref','你比較想要']];
 function mark(k){const p=P();if(!REQ.some(r=>r[0]==k))return;p.done=[...new Set([...(p.done||[]),k])]}
@@ -395,8 +400,8 @@ const setField=(k,val)=>{const p=P();mark(k);p[k]=k=='name'?val:Math.max(0,parse
   if(k!='name')st.plan[st.tab]=null;save();renderAll(false)};
 document.getElementById('input').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)setField(k,e.target.value)});
 document.getElementById('input').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=b.dataset.k;setField(k,H(Math.max(0,(+P()[k]||0)+ +b.dataset.d)));$('f_'+k).value=P()[k]});
-$('prefBox').addEventListener('change',e=>{mark('pref');P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(true)});
-$('vRange').oninput=e=>{mark('pref');P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(false)};
+$('prefBox').addEventListener('change',e=>{mark('pref');P().pk=e.target.value;st.plan[st.tab]=null;save();renderAll(true)});
+$('vRange').oninput=e=>{mark('pref');P().pk='custom';P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(false)};
 
 /* ---------- plan sliders ---------- */
 const sE=$('sE'),sF=$('sF');
@@ -422,7 +427,7 @@ function draw(){
   for(let L=Math.ceil(x0);L<=x1;L+=step)g+=`<text x="${X(L)}" y="${Ht-14}" text-anchor="middle" font-size="12" fill="var(--mute)">${L}</text>`;
   g+=`<text x="${W-m.r}" y="${Ht-1}" text-anchor="end" font-size="12" fill="var(--mute)">總假期天數（實休＋遞延）</text>`;
   [p.t1d].forEach(k=>{if(k>x0&&k<x1)g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--mute)" stroke-dasharray="3 4"/>`});
-  const curve=U=>{let d='';for(let i=0;i<=120;i++){const L=x0+span*i/120;d+=(d?'L':'M')+X(L).toFixed(1)+' '+Y(U-c.a*Math.log(1+L)).toFixed(1)}return d};
+  const curve=U=>{let d='';for(let i=0;i<=120;i++){const L=x0+span*i/120;d+=(d?'L':'M')+X(L).toFixed(1)+' '+Y(U-c.a*L).toFixed(1)}return d};
   g+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${Ht-m.t-m.b}"/></clipPath><g clip-path="url(#cp)">`;
   if(c.a<=0){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(c.best.U)}" y2="${Y(c.best.U)}" stroke="var(--acc)" stroke-width="2.5"/><text x="${m.l+6}" y="${Y(c.best.U)+16}" text-anchor="start" font-size="12" fill="var(--acc)" stroke="var(--pan)" stroke-width="4" paint-order="stroke">只看錢＝水平無異曲線</text>`}
   if(c.a>0){[-.08,.08].forEach(k=>g+=`<path d="${curve(c.best.U+k*(hi-lo+3000))}" fill="none" stroke="var(--acc)" stroke-opacity=".28" stroke-width="1.5"/>`);g+=`<path d="${curve(c.best.U)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`}
@@ -462,9 +467,10 @@ function renderAll(full){
   $('bestAlert').textContent=!pr.ok?(`遞延超過上限 ${p.dmax} 天，請多休幾天。`):pr.Z?`有 ${pr.Z} 天沒休也沒遞延會作廢，一毛都沒有。`:'';
   $('kv').innerHTML=kvRows(p,c,pr);
   $('chartTitle').textContent=(p.name||'')+'：預算線與無異曲線';
-  $('vLbl').textContent=`多休一天假（以第 ${p.minD+1} 天計），對你值多少錢？`;
-  $('vOut').textContent=fmt(p.v)+' 元';
-  document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);
+  $('vLbl').textContent='每多休一天，你願意少拿多少錢？';
+  $('vOut').textContent=fmt(vOf(p))+' 元';$('vRange').value=vOf(p);
+  document.querySelectorAll('.pv').forEach(el=>el.textContent=`＝每多休一天願少拿 ${fmt(vOf({...p,pk:el.dataset.pk}))} 元`);
+  document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&r.value==p.pk);
   // uses
   const L=p.taken+pl.E,nextSub=L<p.t1d?p.t1:p.t2,nextDef=(L+pl.F)<p.t1d?p.t1:p.dv,cashVal=pr.C>0?c.dw:0;
   const opts=[['今年休',nextSub,'＋今年 1 天假',COL.E],['遞延',nextDef,'明年先休，明年底領',COL.F],['換錢',cashVal,cashVal?'今年領，沒有假':'已無剩餘天數',COL.C]],mx=Math.max(...opts.map(o=>o[1]),1);
@@ -488,12 +494,11 @@ function renderAll(full){
   draw();
 }
 function renderWhy(p,c,b,diff){
-  const w=[],L=p.taken,q=Math.max(p.t1d-L,0);
-  w.push(`<p>今年已休 <b>${L}</b> 天，剩 <b>${c.R}</b> 天。年底沒休完的假不會作廢，每一天只有三種用法：<b>今年休</b>、<b>換錢</b>、<b>遞延到明年</b>（明年要先休掉，才能休明年的假）。</p>`);
-  w.push(`<p><b>換錢永遠最多錢。</b>換錢一天 ${fmt(c.dw)} 元；今年休${q>0?`前 ${q} 天每天 ${fmt(p.t1)} 元，之後`:''}每天 ${fmt(p.t2)} 元；遞延${q>0?`的前 ${q} 天（補足今年 ${p.t1d} 天的高額區）每天 ${fmt(p.t1)} 元，之後`:''}每天 ${fmt(p.dv)} 元，而且要明年底才領。</p>`);
-  w.push(`<p><b>休假的代價：</b>${q>0?`還在前 ${p.t1d} 天時，多休一天少拿約 ${fmt(c.dw-p.t1)} 元；`:''}超過 ${p.t1d} 天後，多休一天少拿約 <b>${fmt(c.dw-p.t2)}</b> 元。遞延跟今年休的價錢一樣，差別只在假放在明年、錢晚一年拿。只有當這天假對你值這麼多時（出遊、身體需要休息），才值得休。</p>`);
-  if(q>0)w.push(`<p>你今年休不到 ${p.t1d} 天，還有 ${q} 天的 ${fmt(p.t1)} 元額度。如果想留到明年休，遞延的前 ${q} 天也能拿 ${fmt(p.t1)} 元。</p>`);
-  w.push(`<p><b>結論：</b>依你的偏好，建議 ${plan4(b)}，今年可領 <b>${fmt(b.money-b.def)}</b> 元${b.def?`，明年底另領 ${fmt(b.def)} 元`:''}${diff>=1?`；只看錢的話是 ${plan4(c.rich)}，可領 ${fmt(c.rich.money)} 元`:''}。調整上方「你比較想要？」，可以看到建議怎麼變。</p>`);
+  const w=[],now=r=>fmt(r.money-r.def),nx=r=>r.def?`，明年底另領 ${fmt(r.def)} 元`:'';
+  const yr=H(p.taken+b.E),q=Math.max(p.t1d-yr-b.F,0);
+  w.push(`<p><b>結論：</b>建議 ${plan4(b)}，今年可領 <b>${now(b)}</b> 元${nx(b)}。${diff>=1?`只看錢的話是 ${plan4(c.rich)}，今年可領 ${now(c.rich)} 元；差的 ${fmt(diff)} 元，換到 ${H(b.T-c.rich.T)} 天假。`:'這也是金額最高的安排。'}</p>`);
+  w.push(`<p><b>為什麼：</b>換錢一天 ${fmt(c.dw)} 元，比休假補助高，所以每多休一天都會少拿錢——全年前 ${p.t1d} 天每天少約 ${fmt(c.dw-p.t1)} 元，超過後每天少約 <b>${fmt(c.dw-p.t2)}</b> 元。${vOf(p)>0?`你願意每天少拿 ${fmt(vOf(p))} 元換一天假：前 ${p.t1d} 天代價 ${fmt(c.dw-p.t1)} 元${vOf(p)>=c.dw-p.t1?'，值得休':'，不值得'}；超過 ${p.t1d} 天代價 ${fmt(c.dw-p.t2)} 元${vOf(p)>=c.dw-p.t2?'，也值得休':'，不值得，所以換錢'}。`:'你選了只看錢，所以剩下全部換錢。'}</p>`);
+  w.push(`<p><b>遞延：</b>和今年休的補助一樣（${q>0?`還有 ${q} 天可拿 ${fmt(p.t1)} 元，之後`:''}每天 ${fmt(p.dv)} 元），差別只是假放到明年先休、錢明年底才領，所以只有明年確定需要多休時才選。</p>`);
   $('why').innerHTML=w.join('');
 }
 $('cards').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;P().taken=+b.dataset.t;st.plan[st.tab]=null;save();renderAll(true);$('input').scrollIntoView()};
