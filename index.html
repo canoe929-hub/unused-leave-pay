@@ -263,6 +263,9 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <footer class="wrap">
   <b id="ver2"></b>
   <ul>
+    <li>v2.15：遞延補助文字改為「明年休完、明年底領」。</li>
+    <li>v2.14：第一頁改顯示「今年可領」：遞延的天數今年領不到未休假獎金，遞延補助要明年休掉才領，另外列出。</li>
+    <li>v2.13：選「多拿錢」時，無異曲線改畫成水平線（只在乎金額），不再消失。</li>
     <li>v2.12：修正：改任何輸入（如去年保留天數、月薪）都會重算建議，不再卡在舊的手動安排；尚未選偏好時改以「多拿錢」計算；改版後自動清除舊的手動安排，避免沿用舊結果；滑桿數字字距修正。</li>
     <li>v2.11：修正：去年保留、今年休掉的天數也算進「最低須休天數」（例：去年保留 3.5＋今年已休 10.5＝14，剩下 17.5 天可全部換錢）；修正手機上色塊數字重疊。</li>
     <li>v2.10：第一頁結果卡加入「已休」天數色塊（點一下跳到輸入欄位）。</li>
@@ -287,7 +290,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 
 <script>
 {
-const VER='v2.12',KEY='leave-iso-v3';
+const VER='v2.15',KEY='leave-iso-v3';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VER;$('ver2').textContent='休假獎金試算 '+VER+' 更新紀錄';
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
@@ -402,6 +405,7 @@ function draw(){
   [p.t1d,effMin(p)].forEach(k=>{if(k>x0&&k<x1)g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--mute)" stroke-dasharray="3 4"/>`});
   const curve=U=>{let d='';for(let i=0;i<=120;i++){const L=x0+span*i/120;d+=(d?'L':'M')+X(L).toFixed(1)+' '+Y(U-c.a*Math.log(1+L)).toFixed(1)}return d};
   g+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${Ht-m.t-m.b}"/></clipPath><g clip-path="url(#cp)">`;
+  if(c.a<=0){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(c.best.U)}" y2="${Y(c.best.U)}" stroke="var(--acc)" stroke-width="2.5"/><text x="${W-m.r}" y="${Y(c.best.U)+16}" text-anchor="end" font-size="12" fill="var(--acc)">只看錢：無異曲線是水平線</text>`}
   if(c.a>0){[-.08,.08].forEach(k=>g+=`<path d="${curve(c.best.U+k*(hi-lo+3000))}" fill="none" stroke="var(--acc)" stroke-opacity=".28" stroke-width="1.5"/>`);g+=`<path d="${curve(c.best.U)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`}
   g+='</g>';
   if(c.front.length>1)g+=`<path d="${c.front.map((r,i)=>(i?'L':'M')+X(r.T).toFixed(1)+' '+Y(r.money).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
@@ -414,9 +418,10 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 
 /* ---------- render ---------- */
 function kvRows(p,c,r){
-  return [['日薪（換錢每日）',fmt(c.dw)],[`休假補助（今年共休 ${p.taken+r.E} 天）`,fmt(r.s)],[`換錢（${r.C} 天）`,fmt(r.cash)],
-    r.F?[`遞延 ${r.F} 天（明年領）`,fmt(r.def)]:null,r.Z?[`作廢 ${r.Z} 天`,'0']:null,p.ret?[`去年保留 ${p.ret} 天`,fmt(r.retV)]:null]
-    .filter(Boolean).map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')+`<span class="tot">合計</span><span class="tot">${fmt(r.money)} 元</span>`;
+  return [['日薪（換錢每日）',fmt(c.dw)],[`休假補助（今年共休 ${p.taken+r.E} 天）`,fmt(r.s)],[`未休假獎金（換錢 ${r.C} 天）`,fmt(r.cash)],
+    r.Z?[`作廢 ${r.Z} 天`,'0']:null,p.ret?[`去年保留 ${p.ret} 天`,fmt(r.retV)]:null]
+    .filter(Boolean).map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')+`<span class="tot">今年可領</span><span class="tot">${fmt(r.money-r.def)} 元</span>`
+    +(r.F?`<span>遞延 ${r.F} 天（明年休完、明年底領）</span><span>${fmt(r.def)}</span><span>兩年合計</span><span>${fmt(r.money)} 元</span>`:'');
 }
 function renderAll(full){
   if(full)fillInputs();
@@ -429,8 +434,8 @@ function renderAll(full){
   const t0=$('bestTiles').firstElementChild;if(t0){t0.title='點此修改已休天數';t0.onclick=()=>{$('input').scrollIntoView();setTimeout(()=>$('f_taken').focus(),400)}}
   sE.max=c.R;sE.value=pl.E;sF.max=Math.max(0,Math.min(p.dmax,H(c.R-pl.E)));sF.value=pl.F;
   $('oE').textContent=pl.E;$('oF').textContent=pl.F;
-  $('totLbl').textContent=same?'可領總額（建議安排）':'可領總額（你的安排）';
-  $('bestMoney').textContent=fmt(pr.money)+' 元';
+  $('totLbl').textContent=(same?'今年可領（建議）':'今年可領（你的安排）')+(pr.F?`，明年底另領 ${fmt(pr.def)}`:'');
+  $('bestMoney').textContent=fmt(pr.money-pr.def)+' 元';
   const diff=c.rich.money-b.money;
   $('bestNote').innerHTML=same?(diff<1?'<span class="pill">這就是建議，也是金額最高</span>':`<span class="pill">這就是建議</span> 只看錢可多領 ${fmt(diff)} 元，但少 ${b.T-c.rich.T} 天假`)
     :`建議：${plan4(b)}，可領 ${fmt(b.money)} 元<button class="btn pri" id="toBest">套用建議</button>`;
