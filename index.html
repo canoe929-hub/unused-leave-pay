@@ -199,11 +199,9 @@ details.rules>summary small{font-weight:400;color:var(--mute);font-size:13px}
     </details>
 
     <details class="rules"><summary>公司規則 <small>依115年公文預設，通常不用改</small></summary>
-      <p style="margin:6px 0 8px;font-weight:600">至少要休的天數沒休完，公司怎麼處理？</p>
-      <div class="seg3" id="modeBox" role="radiogroup" aria-label="最低天數內未休的處理"></div>
-      <p class="hint" style="margin-bottom:12px">不確定就維持「不給錢」，並向總務確認。</p>
+      <p class="hint" style="margin:6px 0 12px">年底沒休完的假：不會作廢，每一天可自己選「換錢」或「遞延到明年」。遞延的假明年要先休掉；今年休的天數加上遞延天數，前 10 天每天 1,600 元，其餘 600 元（遞延的補助明年底領）。</p>
       <div class="fields" id="fRules"></div>
-      <p class="hint">去年保留、今年休掉的天數，會算進「最低須休天數」。依115年6月17日銀人資乙字第11500028821號函：已休10日（含）以內每日1,600元、超過部分每日600元；114年保留至115年休者，14日以內每日1,200元。「最低須休天數」與換錢上限不在該函內，請向總務確認。</p>
+      <p class="hint">依115年6月17日銀人資乙字第11500028821號函：已休10日（含）以內每日1,600元、超過部分每日600元；114年保留至115年休者，14日以內每日1,200元。「最低須休天數」與換錢上限不在該函內，請向總務確認。</p>
     </details>
   </div>
 </section>
@@ -282,6 +280,9 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <footer class="wrap">
   <b id="ver2"></b>
   <ul>
+    <li>v3.0：依實際規定重建架構：沒有最低須休天數；年底沒休的每一天可自選換錢或遞延；遞延天數明年先休掉，與今年已休天數合計前 10 天每天 1,600 元、其餘 600 元，明年底領。移除「公司規則」中的處理方式選項與最低天數欄位。</li>
+    <li>v2.18：依實際規定移除「作廢」：年底沒休的假只有遞延或換錢兩條路；至少要休的天數沒休完會自動遞延，其餘換錢。</li>
+    <li>v2.17：「只看錢」時無異曲線的說明文字移到線的左上方，不再和預算線、建議點重疊。</li>
     <li>v2.16：加入網站圖示（瀏覽器分頁、加到主畫面）與標題旁 Logo。</li>
     <li>v2.15：遞延補助文字改為「明年休完、明年底領」。</li>
     <li>v2.14：第一頁改顯示「今年可領」：遞延的天數今年領不到未休假獎金，遞延補助要明年休掉才領，另外列出。</li>
@@ -310,32 +311,32 @@ footer ul{margin:6px 0 0;padding-left:18px}
 
 <script>
 {
-const VER='v2.16',KEY='leave-iso-v3';
+const VER='v3.0',KEY='leave-iso-v3';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VER;$('ver2').textContent='休假獎金試算 '+VER+' 更新紀錄';
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const H=n=>Math.round(n*2)/2;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RULES={div:30,total:28,minD:14,dmax:14,t1d:10,t1:1600,t2:600,dv:600,retRate:1200,mode:'lose'};
+const RULES={div:30,total:28,minD:14,dmax:28,t1d:10,t1:1600,t2:600,dv:600,retRate:1200,mode:'free'};
 const D=()=>({name:'',salary:68452,taken:0,ret:0,v:0,...RULES});
 let st={tab:0,p:[{...D(),name:'試算者 A'},{...D(),name:'試算者 B',salary:55000}],plan:[null,null]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>{const r={...D(),...q};if(!(r.done||[]).includes('pref'))r.v=0;return r});s.plan=s.ver==VER?s.p.map((_,i)=>(s.plan||[])[i]||null):s.p.map(()=>null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>{const r={...D(),...q};r.mode='free';if(r.dmax==14)r.dmax=28;if(!(r.done||[]).includes('pref'))r.v=0;return r});s.plan=s.ver==VER?s.p.map((_,i)=>(s.plan||[])[i]||null):s.p.map(()=>null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
 const save=()=>{st.ver=VER;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const P=()=>st.p[st.tab];
 
-const MODES=[['lose','不給錢','沒休也沒遞延就作廢'],['cash','照樣換錢','沒有最低天數，全部可換錢'],['defer','一定要遞延','沒休完的自動遞延到明年']];
+const MODES=[['defer','沒休完的遞延','至少要休的天數沒休完，就遞延到明年；其餘換錢'],['cash','全部可換錢','沒有最低天數，沒休的全部換錢']];
 const PREFS=[[0,'多拿錢','能換錢的都換錢'],[1500,'兩者平衡','多休一天要夠值得才休'],[3000,'多放假','願意少拿一些錢換假期']];
 const COL={E:'var(--cE)',F:'var(--cF)',C:'var(--cC)',Z:'var(--cZ)',T:'var(--cT)'};
 
 /* ---------- model ---------- */
 const sub=(p,L)=>Math.min(L,p.t1d)*p.t1+Math.max(L-p.t1d,0)*p.t2;
-const effMin=p=>Math.max(H(p.minD-p.ret),0);
-const capOf=p=>p.mode=='cash'?p.total:Math.max(p.total-effMin(p),0);
+const effMin=p=>0;
+const capOf=p=>p.total;
+const defVal=(p,E,F)=>{const q=Math.max(p.t1d-(p.taken+E),0);return Math.min(F,q)*p.t1+Math.max(F-q,0)*p.dv};
 function ev(p,E,F,c){
-  const R=c.R,rest=H(R-E-F),C=Math.min(rest,capOf(p)),Z=H(rest-C);
-  const ok=rest>=-1e-9&&F<=p.dmax+1e-9&&!(p.mode=='defer'&&Z>1e-9);
-  const s=sub(p,p.taken+E),cash=C*c.dw,def=F*p.dv,retV=p.ret*p.retRate,money=s+cash+def+retV,T=p.taken+E+F;
-  return{E,F,C,Z,s,cash,def,retV,money,T,ok,lost:Z*c.dw,U:money+c.a*Math.log(1+T)};
+  const R=c.R,C=H(R-E-F),ok=C>=-1e-9&&F<=p.dmax+1e-9;
+  const s=sub(p,p.taken+E),cash=C*c.dw,def=defVal(p,E,F),retV=p.ret*p.retRate,money=s+cash+def+retV,T=p.taken+E+F;
+  return{E,F,C,Z:0,s,cash,def,retV,money,T,ok,U:money+c.a*Math.log(1+T)};
 }
 function calc(p){
   const c={dw:p.div?p.salary/p.div:0,a:p.v*(p.minD+1),R:Math.max(H(p.total-p.taken),0)};
@@ -347,7 +348,7 @@ function calc(p){
   c.front=[...fr.values()].sort((a,b)=>a.T-b.T);
   c.best=c.front.reduce((b,r)=>r.U>b.U+1e-6?r:b);
   c.rich=c.front.reduce((b,r)=>r.money>b.money+1e-6?r:b);
-  c.mand=Math.max(H(effMin(p)-p.taken),0);
+  c.mand=0;
   return c;
 }
 const plan4=r=>[`再休 ${r.E}`,r.F?`遞延 ${r.F}`:'',`換錢 ${r.C}`,r.Z?`作廢 ${r.Z}`:''].filter(Boolean).join('・');
@@ -368,14 +369,13 @@ $('reset').onclick=()=>{Object.assign(P(),RULES);st.plan[st.tab]=null;save();ren
 
 /* ---------- inputs ---------- */
 const BASIC=[['name','稱呼','','text'],['salary','月薪','元'],['taken','今年已休天數','天','step'],['ret','去年保留、今年休掉','天','step'],['total','年度核給休假','天','step1']];
-const RULEF=[['minD','最低須休（或遞延）天數','天'],['dmax','最多可遞延','天'],['div','日薪＝月薪 ÷','' ],['t1d','高額補助天數上限','天'],['t1','前段補助','元/日'],['t2','超過部分補助','元/日'],['dv','今年遞延、明年休的補助（一般為600）','元/日'],['retRate','去年保留、今年休的補助（115年依公文為1,200）','元/日']];
+const RULEF=[['dmax','最多可遞延','天'],['div','日薪＝月薪 ÷','' ],['t1d','高額補助天數上限','天'],['t1','前段補助','元/日'],['t2','超過部分補助','元/日'],['dv','遞延天數超過 10 天部分的補助','元/日'],['retRate','去年保留、今年休的補助（115年依公文為1,200）','元/日']];
 const fieldHTML=([k,l,u,t])=>`<div class="f" id="w_${k}"><label for="f_${k}">${l}<span class="tag"></span></label><div class="box">${t=='step'||t=='step1'?`<button type="button" data-d="${t=='step1'?-1:-0.5}" data-k="${k}" aria-label="${l}減少">−</button>`:''}<input id="f_${k}" data-k="${k}" type="${t=='text'?'text':'number'}" ${t=='text'?'':'inputmode="decimal" step="0.5" min="0"'}>${u?`<u>${u}</u>`:''}${t=='step'||t=='step1'?`<button type="button" data-d="${t=='step1'?1:0.5}" data-k="${k}" aria-label="${l}增加">＋</button>`:''}</div></div>`;
 $('fBasic').innerHTML=BASIC.map(fieldHTML).join('');
 $('fRules').innerHTML=RULEF.map(fieldHTML).join('');
 $('prefBox').innerHTML=PREFS.map(([v,l,d])=>`<label><input type="radio" name="pref" value="${v}"><b>${l}</b><small>${d}</small></label>`).join('');
-$('modeBox').innerHTML=MODES.map(([k,l,d])=>`<label><input type="radio" name="mode" value="${k}"><b>${l}</b><small>${d}</small></label>`).join('');
 function fillInputs(){const p=P();[...BASIC,...RULEF].forEach(([k])=>$('f_'+k).value=p[k]);
-  document.querySelectorAll('[name=mode]').forEach(r=>r.checked=r.value==p.mode);document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);$('vRange').value=p.v}
+  document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);$('vRange').value=p.v}
 
 const REQ=[['salary','月薪'],['taken','今年已休天數'],['ret','去年保留天數'],['pref','你比較想要']];
 function mark(k){const p=P();if(!REQ.some(r=>r[0]==k))return;p.done=[...new Set([...(p.done||[]),k])]}
@@ -395,7 +395,6 @@ const setField=(k,val)=>{const p=P();mark(k);p[k]=k=='name'?val:Math.max(0,parse
   if(k!='name')st.plan[st.tab]=null;save();renderAll(false)};
 document.getElementById('input').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)setField(k,e.target.value)});
 document.getElementById('input').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=b.dataset.k;setField(k,H(Math.max(0,(+P()[k]||0)+ +b.dataset.d)));$('f_'+k).value=P()[k]});
-$('modeBox').addEventListener('change',e=>{P().mode=e.target.value;st.plan[st.tab]=null;save();renderAll(false)});
 $('prefBox').addEventListener('change',e=>{mark('pref');P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(true)});
 $('vRange').oninput=e=>{mark('pref');P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(false)};
 
@@ -422,10 +421,10 @@ function draw(){
   const step=span>20?4:span>8?2:1;
   for(let L=Math.ceil(x0);L<=x1;L+=step)g+=`<text x="${X(L)}" y="${Ht-14}" text-anchor="middle" font-size="12" fill="var(--mute)">${L}</text>`;
   g+=`<text x="${W-m.r}" y="${Ht-1}" text-anchor="end" font-size="12" fill="var(--mute)">總假期天數（實休＋遞延）</text>`;
-  [p.t1d,effMin(p)].forEach(k=>{if(k>x0&&k<x1)g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--mute)" stroke-dasharray="3 4"/>`});
+  [p.t1d].forEach(k=>{if(k>x0&&k<x1)g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--mute)" stroke-dasharray="3 4"/>`});
   const curve=U=>{let d='';for(let i=0;i<=120;i++){const L=x0+span*i/120;d+=(d?'L':'M')+X(L).toFixed(1)+' '+Y(U-c.a*Math.log(1+L)).toFixed(1)}return d};
   g+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${Ht-m.t-m.b}"/></clipPath><g clip-path="url(#cp)">`;
-  if(c.a<=0){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(c.best.U)}" y2="${Y(c.best.U)}" stroke="var(--acc)" stroke-width="2.5"/><text x="${W-m.r}" y="${Y(c.best.U)+16}" text-anchor="end" font-size="12" fill="var(--acc)">只看錢：無異曲線是水平線</text>`}
+  if(c.a<=0){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(c.best.U)}" y2="${Y(c.best.U)}" stroke="var(--acc)" stroke-width="2.5"/><text x="${m.l+6}" y="${Y(c.best.U)+16}" text-anchor="start" font-size="12" fill="var(--acc)" stroke="var(--pan)" stroke-width="4" paint-order="stroke">只看錢＝水平無異曲線</text>`}
   if(c.a>0){[-.08,.08].forEach(k=>g+=`<path d="${curve(c.best.U+k*(hi-lo+3000))}" fill="none" stroke="var(--acc)" stroke-opacity=".28" stroke-width="1.5"/>`);g+=`<path d="${curve(c.best.U)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`}
   g+='</g>';
   if(c.front.length>1)g+=`<path d="${c.front.map((r,i)=>(i?'L':'M')+X(r.T).toFixed(1)+' '+Y(r.money).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
@@ -460,42 +459,41 @@ function renderAll(full){
   $('bestNote').innerHTML=same?(diff<1?'<span class="pill">這就是建議，也是金額最高</span>':`<span class="pill">這就是建議</span> 只看錢可多領 ${fmt(diff)} 元，但少 ${b.T-c.rich.T} 天假`)
     :`建議：${plan4(b)}，可領 ${fmt(b.money)} 元<button class="btn pri" id="toBest">套用建議</button>`;
   const tb=$('toBest');if(tb)tb.onclick=()=>setPlan(b.E,b.F);
-  $('bestAlert').textContent=!pr.ok?(p.mode=='defer'?`公司規則為一定要遞延：還有 ${pr.Z} 天要休或遞延。`:`遞延超過上限 ${p.dmax} 天。`):pr.Z?`有 ${pr.Z} 天沒休也沒遞延會作廢，一毛都沒有。`:'';
+  $('bestAlert').textContent=!pr.ok?(`遞延超過上限 ${p.dmax} 天，請多休幾天。`):pr.Z?`有 ${pr.Z} 天沒休也沒遞延會作廢，一毛都沒有。`:'';
   $('kv').innerHTML=kvRows(p,c,pr);
   $('chartTitle').textContent=(p.name||'')+'：預算線與無異曲線';
-  $('vLbl').textContent=`多休第 ${p.minD+1} 天假，對你值多少錢？`;
+  $('vLbl').textContent=`多休一天假（以第 ${p.minD+1} 天計），對你值多少錢？`;
   $('vOut').textContent=fmt(p.v)+' 元';
   document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);
   // uses
-  const L=p.taken+pl.E,nextSub=L<p.t1d?p.t1:p.t2,cashVal=pr.Z>0?0:(pr.C>0?c.dw:0);
-  const opts=[['今年休',nextSub,'＋今年 1 天假',COL.E],['遞延',p.dv,'＋明年 1 天假',COL.F],['換錢',cashVal,cashVal?'沒有假':(pr.Z>0?'超過換錢上限，會作廢':'已無剩餘天數'),COL.C]],mx=Math.max(...opts.map(o=>o[1]),1);
+  const L=p.taken+pl.E,nextSub=L<p.t1d?p.t1:p.t2,nextDef=(L+pl.F)<p.t1d?p.t1:p.dv,cashVal=pr.C>0?c.dw:0;
+  const opts=[['今年休',nextSub,'＋今年 1 天假',COL.E],['遞延',nextDef,'明年先休，明年底領',COL.F],['換錢',cashVal,cashVal?'今年領，沒有假':'已無剩餘天數',COL.C]],mx=Math.max(...opts.map(o=>o[1]),1);
   $('uses').innerHTML=opts.map(([l,v,n,col])=>`<div><span>${l}<small>${n}</small></span><span class="bar"><b style="width:${v/mx*100}%;background:${col}"></b></span><b>${fmt(v)}</b></div>`).join('');
-  $('mrs').textContent=cashVal?`換錢 1 天 ${fmt(c.dw)} 元，今年休只拿 ${fmt(nextSub)} 元，所以多休 1 天的代價是 ${fmt(Math.max(c.dw-nextSub,0))} 元；遞延的代價是 ${fmt(Math.max(c.dw-p.dv,0))} 元（換到明年 1 天假）。`:`這幾天已經不能換錢，今年休領 ${fmt(nextSub)} 元、遞延領 ${fmt(p.dv)} 元，都比作廢好。`;
-  renderWhy(p,c,b,diff,cap);
+  $('mrs').textContent=cashVal?`換錢 1 天 ${fmt(c.dw)} 元，今年休只拿 ${fmt(nextSub)} 元，所以多休 1 天的代價是 ${fmt(Math.max(c.dw-nextSub,0))} 元；遞延的代價是 ${fmt(Math.max(c.dw-nextDef,0))} 元（換到明年 1 天假，錢明年底才領）。`:`這幾天已經不能換錢，今年休領 ${fmt(nextSub)} 元、遞延領 ${fmt(p.dv)} 元，都比作廢好。`;
+  renderWhy(p,c,b,diff);
   // scenarios
-  const sc=[...new Set([0,p.t1d,effMin(p),15,20,p.taken].map(x=>Math.min(x,p.total)))].sort((x,y)=>x-y);
+  const sc=[...new Set([0,5,p.t1d,15,20,p.taken].map(x=>Math.min(x,p.total)))].sort((x,y)=>x-y);
   $('cards').innerHTML=sc.map(t=>{const k=calc({...p,taken:t}),bb=k.best,yr=H(t+bb.E);
     const next=[bb.E?`再休 ${bb.E} 天`:'',bb.F?`遞延 ${bb.F} 天`:'',bb.C?`換錢 ${bb.C} 天`:'',bb.Z?`作廢 ${bb.Z} 天`:''].filter(Boolean).join('、')||'沒有剩餘天數';
-    const why=p.mode!='cash'&&t<effMin(p)?`未滿 ${effMin(p)} 天的部分換不了錢，先休掉。`:t>yr-1e-9&&!bb.F?(t==0?'只看錢的結果；休息也有價值，記得照顧身體。':'不用再休，剩下全部換錢最划算。'):'';
+    const why=t>yr-1e-9&&!bb.F?(t==0?'只看錢的結果；休息也有價值，記得照顧身體。':'不用再休，剩下全部換錢最划算。'):'';
     return `<button class="card${t==p.taken?' now':''}" data-t="${t}"><h3>已休 ${t} 天${t==p.taken?'（目前）':''}</h3><div class="m">${fmt(bb.money)} 元</div><p class="go">接下來：${next}</p><p>全年共休 <b>${yr}</b> 天${bb.F?`＋遞延 ${bb.F} 天`:''}${why?'。'+why:''}</p></button>`}).join('');
   $('cardsNote').textContent=(()=>{const ys=sc.map(t=>H(t+calc({...p,taken:t}).best.E));const mx=Math.max(...ys);const bt=H(calc({...p,taken:0}).best.T);return bt>0?`依你的偏好，全年最適合休約 ${bt} 天；還沒休到這個數的人，結果都一樣，只差剩下怎麼分。已經休超過的，多休的部分無法回收，金額會開始變少。`:'在目前規則與偏好下，休越少領越多；已經休掉的天數無法換回錢，所以已休越多，金額越低。'})();
   // couple
   const cs=st.p.map(q=>({q,k:calc(q)}));
   $('couple').innerHTML=cs.map(({q,k})=>`<div><small>${esc(q.name)}</small><b>${fmt(k.best.money)}</b><small>${plan4(k.best)}</small></div>`).join('')+(cs.length>1?`<div><small>全部合計</small><b style="color:var(--acc)">${fmt(cs.reduce((s,x)=>s+x.k.best.money,0))}</b></div>`:'');
   // table
-  $('tbl').innerHTML='<tr><th>總假期</th><th>再休</th><th>遞延</th><th>換錢</th><th>作廢</th><th>休假補助</th><th>換錢金額</th><th>遞延金額</th><th>可領總額</th><th>效用</th></tr>'+c.front.map(r=>`<tr class="${r.T==b.T?'hl':''}"><td>${r.T}</td><td>${r.E}</td><td>${r.F}</td><td>${r.C}</td><td>${r.Z||''}</td><td>${fmt(r.s)}</td><td>${fmt(r.cash)}</td><td>${fmt(r.def)}</td><td>${fmt(r.money)}</td><td>${fmt(r.U)}</td></tr>`).join('');
+  $('tbl').innerHTML='<tr><th>總假期</th><th>再休</th><th>遞延</th><th>換錢</th><th>休假補助</th><th>換錢金額</th><th>遞延金額</th><th>可領總額</th><th>效用</th></tr>'+c.front.map(r=>`<tr class="${r.T==b.T?'hl':''}"><td>${r.T}</td><td>${r.E}</td><td>${r.F}</td><td>${r.C}</td><td>${fmt(r.s)}</td><td>${fmt(r.cash)}</td><td>${fmt(r.def)}</td><td>${fmt(r.money)}</td><td>${fmt(r.U)}</td></tr>`).join('');
   document.querySelectorAll('input[type=range]').forEach(r=>{const mx=+r.max||1;r.style.setProperty('--p',(r.value/mx*100)+'%')});
   renderNeed();
   draw();
 }
-function renderWhy(p,c,b,diff,cap){
-  const w=[];
-  w.push(`<p>今年已休 <b>${p.taken}</b> 天，剩 <b>${c.R}</b> 天。${p.mode=='cash'?'依你選的規則，剩下的每一天都可以換錢。':`規則上最多只能換錢 ${cap} 天${p.ret?`（最低 ${p.minD} 天已扣掉去年保留的 ${p.ret} 天）`:''}，${c.mand>0?`所以至少還有 <b>${c.mand}</b> 天換不了錢，${p.mode=='lose'?'不休也不遞延就會作廢':'一定要休或遞延'}。`:'你已經休超過最低天數，剩下的都可以換錢。'}`}</p>`);
-  if(p.mode!='cash'&&c.mand>0){const hi=Math.max(Math.min(p.t1d,effMin(p))-p.taken,0),lo=c.mand-hi;
-    w.push(`<p><b>換不了錢的這 ${c.mand} 天，今年休掉最划算。</b>${hi>0?`其中 ${hi} 天還在前 ${p.t1d} 天的高額區，今年休每天 ${fmt(p.t1)} 元，遞延只有 ${fmt(p.dv)} 元。`:''}${lo>0?`其餘 ${lo} 天今年休 ${fmt(p.t2)} 元、遞延 ${fmt(p.dv)} 元${p.t2==p.dv?'，金額相同，但今年休可以早拿錢，明年也不用先補休':''}。`:''}${p.mode=='lose'?` 如果都不休也不遞延，這些天直接作廢，一毛都沒有。`:''}</p>`)}
-  if(c.dw>p.t2)w.push(`<p><b>能換錢的天數，每多休一天都很貴。</b>換錢一天 ${fmt(c.dw)} 元，今年休只有 ${fmt(p.t2)}${p.taken<p.t1d?`～${fmt(p.t1)}`:''} 元，等於花 <b>${fmt(c.dw-p.t2)}</b> 元左右買一天假；遞延則是花 ${fmt(c.dw-p.dv)} 元買一天明年的假。只有這天假對你值這麼多時（例如出遊、身體需要休息），多休才划算。</p>`);
-  if(p.mode!='cash'&&p.taken>effMin(p))w.push(`<p>你已經比最低天數多休了 <b>${H(p.taken-effMin(p))}</b> 天，那是已經花掉的成本，不用再回頭想。現在只看剩下的 ${c.R} 天。</p>`);
-  w.push(`<p><b>結論：</b>依你的設定，建議 ${plan4(b)}，可領 <b>${fmt(b.money)}</b> 元${diff>=1?`；只看錢的話是 ${plan4(c.rich)}，可領 ${fmt(c.rich.money)} 元`:''}。調整上方「你比較想要？」，可以看到建議怎麼變。</p>`);
+function renderWhy(p,c,b,diff){
+  const w=[],L=p.taken,q=Math.max(p.t1d-L,0);
+  w.push(`<p>今年已休 <b>${L}</b> 天，剩 <b>${c.R}</b> 天。年底沒休完的假不會作廢，每一天只有三種用法：<b>今年休</b>、<b>換錢</b>、<b>遞延到明年</b>（明年要先休掉，才能休明年的假）。</p>`);
+  w.push(`<p><b>換錢永遠最多錢。</b>換錢一天 ${fmt(c.dw)} 元；今年休${q>0?`前 ${q} 天每天 ${fmt(p.t1)} 元，之後`:''}每天 ${fmt(p.t2)} 元；遞延${q>0?`的前 ${q} 天（補足今年 ${p.t1d} 天的高額區）每天 ${fmt(p.t1)} 元，之後`:''}每天 ${fmt(p.dv)} 元，而且要明年底才領。</p>`);
+  w.push(`<p><b>休假的代價：</b>${q>0?`還在前 ${p.t1d} 天時，多休一天少拿約 ${fmt(c.dw-p.t1)} 元；`:''}超過 ${p.t1d} 天後，多休一天少拿約 <b>${fmt(c.dw-p.t2)}</b> 元。遞延跟今年休的價錢一樣，差別只在假放在明年、錢晚一年拿。只有當這天假對你值這麼多時（出遊、身體需要休息），才值得休。</p>`);
+  if(q>0)w.push(`<p>你今年休不到 ${p.t1d} 天，還有 ${q} 天的 ${fmt(p.t1)} 元額度。如果想留到明年休，遞延的前 ${q} 天也能拿 ${fmt(p.t1)} 元。</p>`);
+  w.push(`<p><b>結論：</b>依你的偏好，建議 ${plan4(b)}，今年可領 <b>${fmt(b.money-b.def)}</b> 元${b.def?`，明年底另領 ${fmt(b.def)} 元`:''}${diff>=1?`；只看錢的話是 ${plan4(c.rich)}，可領 ${fmt(c.rich.money)} 元`:''}。調整上方「你比較想要？」，可以看到建議怎麼變。</p>`);
   $('why').innerHTML=w.join('');
 }
 $('cards').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;P().taken=+b.dataset.t;st.plan[st.tab]=null;save();renderAll(true);$('input').scrollIntoView()};
