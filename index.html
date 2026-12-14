@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>休假獎金試算</title>
+<meta name="claude:search" content="休假補助費與未休假加班費試算器，可新增多位試算者，各自輸入月薪、已休天數與偏好，算出剩下的假要再休、遞延或換錢。以預算線與無異曲線圖找出最適安排，並附分析說明、情境比較與試算總表。版面為石灰色底、黑字與磚紅強調色的規劃表格風格，手機第一頁即可看到結果與圖表。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e5de,#1a1c1a);--ink:light-dark(#2f3330,#e8e6e0);--mute:light-dark(#6e716b,#a3a69f);--pan:light-dark(#f6f4ef,#242724);--line:light-dark(#d3d0c7,#3a3e3a);--acc:light-dark(#5e7a65,#93b59c);--accS:light-dark(#dfe7de,#2c362e);--acc2:light-dark(#6d8296,#a3b6c8);--warn:light-dark(#8c6a66,#c9a39e);--warnS:light-dark(#efe4e1,#352d2b);--cE:#6d8296;--cF:#a08b6c;--cC:#5e7a65;--cZ:#958a86;--cT:#7d7a73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0}
+h2{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.sec{padding-bottom:14px}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px}
+.num{font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.scroll{overflow-x:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.btn.pri{background:#5e7a65;color:#fff;border-color:#5e7a65;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+header{padding:16px 0 6px}
+.ttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:clamp(26px,5vw,40px)}
+.ver{font-size:13px;font-weight:600;border:1.5px solid var(--ink);border-radius:6px;padding:0 7px}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.people{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scroll-snap-type:x proximity}
+.people button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;text-align:start;min-height:54px;padding:6px 14px 6px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--pan)}
+.people i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--bg);font-weight:700}
+.people b{display:block;font-size:15px;line-height:1.2}
+.people small{display:block;font-size:13px;color:var(--mute)}
+.people [aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.people [aria-selected=true] i{background:#5e7a65;color:#fff}
+.people [aria-selected=true] small{color:inherit;opacity:.75}
+.people .add{border-style:dashed;padding:6px 16px;color:var(--mute)}
+@media(max-width:600px){.sub{display:none}}
+</style>
+<header class="wrap" id="top">
+  <div class="ttl"><h1>休假獎金試算</h1><span class="ver" id="ver"></span></div>
+  <p class="sub">剩下的假要再休、遞延、換錢？依台銀115年新制計算，並用無異曲線找出最適合你的安排。</p>
+  <div class="people" role="tablist" aria-label="試算者" id="tabs"></div>
+</header>
+
+<style>
+.vlbl{font-size:14px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px;margin-top:10px}
+.tiles div{border-radius:12px;padding:9px 11px;color:#fff}
+.tiles small{display:block;font-size:13px;opacity:.92;white-space:nowrap}
+.tiles div:first-child{cursor:pointer}
+.tiles b{font-size:clamp(24px,7vw,36px);line-height:1.1}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;border-top:1.5px solid var(--ink);padding-top:8px}
+.total b{font-size:clamp(30px,8vw,44px);line-height:1}
+.note{margin-top:8px;font-size:15px}
+.pill{display:inline-block;background:var(--accS);color:var(--acc);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.alert{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warnS);color:var(--warn);font-size:14px}
+.alert:empty{display:none}
+details.more{margin-top:6px}
+details.more summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}
+.kv span:nth-child(even){text-align:end;font-weight:600}
+.kv .tot{border-top:1.5px solid var(--ink);padding-top:6px;font-size:17px}
+@media(max-width:600px){.verdict{padding:14px}.tiles{gap:6px}.tiles div{padding:7px 8px!important}.tiles b{font-size:24px!important}.tiles small{font-size:12px}}
+.sl{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:2px}
+.sl b{color:var(--ink);text-align:end;font-size:15px}
+.sl input[type=range]{height:38px}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--accS)}
+.note .btn{min-height:36px;padding:0 12px;margin-left:6px;font-size:13px}
+@media(max-width:600px){#chart{height:165px!important}.legend{display:none!important}#chartTitle{font-size:16px!important}.tiles b{font-size:26px}.tiles div{padding:7px 10px}.total b{font-size:32px}}
+
+</style>
+<section class="wrap sec">
+  <div class="panel verdict">
+    <div class="vlbl" id="bestLbl"></div>
+    <div class="tiles num" id="bestTiles"></div>
+    <div class="sl"><label for="sE">今年再休</label><input type="range" id="sE" min="0" step="0.5"><b class="num" id="oE"></b></div>
+    <div class="sl"><label for="sF">遞延</label><input type="range" id="sF" min="0" step="0.5"><b class="num" id="oF"></b></div>
+    <div class="total num"><span id="totLbl">可領總額</span><b id="bestMoney"></b></div>
+    <div class="note" id="bestNote"></div>
+    <div class="alert" id="bestAlert"></div>
+    <details class="more"><summary>金額明細與更多安排</summary><div class="kv num" id="kv"></div><div class="btns"><button class="btn" id="toMoney">只看錢的最高</button><button class="btn" id="toAllDefer">能遞延的全遞延</button></div></details>
+  </div>
+</section>
+
+<style>
+#chart{width:100%;height:250px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px}
+.godown{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;min-height:50px;border-radius:12px;background:#5e7a65;color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.godown span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+</style>
+<section class="wrap sec">
+  <div class="panel">
+    <h2 style="font-size:18px" id="chartTitle">預算線與無異曲線</h2>
+    <svg id="chart" role="img" aria-label="可領金額對總假期天數的預算線與無異曲線"></svg>
+    <div class="legend"><span><i style="background:var(--ink)"></i>預算線</span><span><i style="background:var(--acc)"></i>相切的無異曲線</span><span><i style="background:var(--acc2)"></i>你的安排</span></div>
+  </div>
+  <a class="godown" href="#input" id="godown">往下滑，填入你的月薪與今年已休天數 <span aria-hidden="true">↓</span></a>
+</section>
+
+<style>
+.step{display:flex;align-items:center;gap:10px;margin:18px 0 8px}
+.step:first-of-type{margin-top:12px}
+.step em{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;flex:none}
+.step h3{font-size:17px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:860px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+.box{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;background:var(--bg);overflow:hidden}
+.box input,.box select{flex:1;width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:0;background:transparent;color:var(--ink)}
+.box input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.box input::-webkit-inner-spin-button,.box input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.box button+input{text-align:center}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}}
+.box u{text-decoration:none;display:grid;place-items:center;padding:0 10px;font-size:13px;color:var(--mute)}
+.box button{border:0;border-left:1px solid var(--line);background:transparent;width:44px;font-size:20px;line-height:1}
+.box button:first-child{border-left:0;border-right:1px solid var(--line)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.vrow output{font-size:22px;font-weight:700;text-align:end}
+@media(max-width:600px){.vrow{grid-template-columns:minmax(0,1fr)}.vrow output{order:-1;text-align:start}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(to right,var(--acc) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--pan);border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--pan);border:3px solid var(--acc)}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(max-width:600px){.seg3{grid-template-columns:minmax(0,1fr)}}
+.seg3 label{position:relative;display:block;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--bg)}
+.seg3 input{position:absolute;opacity:0}
+.seg3 b{display:block;font-size:15px}
+.seg3 small{font-size:13px;color:var(--mute)}
+.seg3 label:has(input:checked){border-color:var(--acc);background:var(--accS)}
+.seg3 label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.tag:empty{display:none}
+.tag{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;vertical-align:1px}
+.need .tag{background:var(--acc);color:#fff}
+.ok .tag{background:var(--accS);color:var(--acc)}
+.f.need .box{border:2px solid var(--acc);box-shadow:0 0 0 4px var(--accS)}
+.f.need label{color:var(--ink);font-weight:700}
+#w_pref.need+.seg3 label:not(:has(input:checked)){border-style:dashed;border-color:var(--acc)}
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accS);font-size:15px;font-weight:600;color:var(--ink)}
+.prog .pbar{flex:0 0 90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog .pbar b{display:block;height:100%;background:var(--acc);transition:width .3s}
+.btn.mini{min-height:32px;padding:0 10px;font-size:13px;vertical-align:middle;margin-left:4px}
+details.rules{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+details.rules>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+details.rules>summary small{font-weight:400;color:var(--mute);font-size:13px}
+</style>
+<section class="wrap sec" id="input">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>輸入資料</h2><div class="btns" style="margin:0"><button class="btn" id="reset">恢復預設規則</button><button class="btn" id="delP">刪除此試算者</button></div></div>
+    <div class="prog" id="prog"><div class="pbar"><b id="pfill"></b></div><span id="ptxt"></span></div>
+
+    <div class="step"><em>1</em><h3>基本資料</h3></div>
+    <div class="fields" id="fBasic"></div>
+    <p class="hint">預設月薪為範例數字，請改成自己的。年度核給休假預設 28 天，年資增加時可調整。去年沒有保留假的話，按 <button type="button" class="btn mini" id="retZero">沒有保留</button></p>
+
+    <div class="step" id="w_pref"><em>2</em><h3>你比較想要？<span class="tag"></span></h3></div>
+    <div class="seg3" id="prefBox" role="radiogroup" aria-label="偏好"></div>
+    <p class="hint" id="prefHint">還沒選之前，先以「兩者平衡」計算。</p>
+    <details class="more"><summary>自己微調</summary>
+      <label for="vRange" style="font-size:14px;color:var(--mute)" id="vLbl"></label>
+      <div class="vrow"><input type="range" id="vRange" min="0" max="4000" step="50"><output class="num" id="vOut" for="vRange"></output></div>
+      <p class="hint">數字越高代表越需要放假，建議就會多休。</p>
+    </details>
+
+    <details class="rules"><summary>公司規則 <small>依115年公文預設，通常不用改</small></summary>
+      <p style="margin:6px 0 8px;font-weight:600">至少要休的天數沒休完，公司怎麼處理？</p>
+      <div class="seg3" id="modeBox" role="radiogroup" aria-label="最低天數內未休的處理"></div>
+      <p class="hint" style="margin-bottom:12px">不確定就維持「不給錢」，並向總務確認。</p>
+      <div class="fields" id="fRules"></div>
+      <p class="hint">依115年6月17日銀人資乙字第11500028821號函：已休10日（含）以內每日1,600元、超過部分每日600元；114年保留至115年休者，14日以內每日1,200元。「最低須休天數」與換錢上限不在該函內，請向總務確認。</p>
+    </details>
+  </div>
+</section>
+
+
+<style>
+.uses{display:grid;gap:12px;margin-top:12px}
+.uses div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.uses small{display:block;color:var(--mute);font-size:12px}
+.bar{height:16px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.uses div>b{text-align:end}
+</style>
+<section class="wrap sec">
+  <div class="panel">
+    <h2>下一天假，三種用法各值多少</h2>
+    <div class="uses num" id="uses"></div>
+    <p class="hint" id="mrs"></p>
+  </div>
+</section>
+
+<style>
+.why{display:grid;gap:14px;margin-top:10px}
+.why p{margin:0;max-width:75ch}
+.why b{color:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.card,.card *{font-family:"Schibsted Grotesk","Noto Sans TC",system-ui,sans-serif}
+.card .go{color:var(--ink);font-weight:600}
+.cards .card p,.cards .card h3{font-variant-numeric:normal}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);text-align:start}
+.card h3{font-size:16px}
+.card .m{font-size:24px;font-weight:700}
+.card p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.card.now{border:2px solid var(--acc)}
+</style>
+<section class="wrap sec">
+  <div class="panel">
+    <h2 style="font-size:22px">為什麼這樣安排比較好</h2>
+    <div class="why" id="why"></div>
+    <h2 style="font-size:18px;margin-top:22px">情境比較：如果現在已經休了…</h2>
+    <p class="hint" style="margin-top:4px">同樣的月薪和規則，換成不同的已休天數。點卡片可直接套用該已休天數。</p>
+    <div class="cards num" id="cards"></div>
+    <p class="hint" id="cardsNote"></p>
+  </div>
+</section>
+
+<style>
+.couple{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+.couple div{border-top:2px solid var(--ink);padding-top:8px}
+.couple b{display:block;font-size:26px}
+.couple small{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{text-align:end;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:start}
+tr.hl td{background:var(--accS);font-weight:700}
+footer{padding:8px 0 40px;font-size:13px;color:var(--mute)}
+footer ul{margin:6px 0 0;padding-left:18px}
+</style>
+<section class="wrap sec">
+  <div class="panel">
+    <h2>所有試算者合計</h2>
+    <div class="couple num" id="couple"></div>
+    <div class="btns"><button class="btn" id="copy">複製試算摘要</button><span id="copied" class="hint" style="margin:0;align-self:center"></span></div>
+  </div>
+</section>
+
+<section class="wrap sec">
+  <div class="panel">
+    <h2>所有安排一覽</h2>
+    <div class="scroll"><table class="num" id="tbl"></table></div>
+    <p class="hint">每一列是在該總假期天數（今年實休＋遞延）下，可領金額最高的組合。效用 = 可領總額 + 假期主觀價值。</p>
+  </div>
+</section>
+
+<footer class="wrap">
+  <b id="ver2"></b>
+  <ul>
+    <li>v2.10：第一頁結果卡加入「已休」天數色塊（點一下跳到輸入欄位）。</li>
+    <li>v2.9：「年度核給休假」移到基本資料，附加減按鈕（每次 1 天），預設 28 天。</li>
+    <li>v2.8：公司規則欄位名稱寫清楚：今年遞延到明年休的補助（一般600元）、去年保留今年休的補助（115年依公文1,200元）。</li>
+    <li>v2.7：修正情境卡文字（已休 0 天不再顯示「已休夠了」）、卡片下方說明在「休越少領越多」時改寫；卡片數字改回一般字距。</li>
+    <li>v2.6：必填欄位（月薪、今年已休天數、去年保留天數、偏好）以綠框標示「待填」，填完變「✓ 已填」；輸入區上方顯示進度與還差幾處；第一頁按鈕顯示剩幾處要填，完成後改為回頂端。</li>
+    <li>v2.5：「自己排排看」併入第一頁結果卡：直接拉「今年再休／遞延」滑桿，色塊與總額即時更新；偏離建議時顯示建議與「套用建議」按鈕；手機版圖表縮小，第一頁看得到結果、滑桿與圖表。</li>
+    <li>v2.4：配色改為莫蘭迪色系，主色改為灰綠；提醒改用灰玫瑰色，不再使用紅色。</li>
+    <li>v2.3：情境卡改寫：顯示「接下來」要做什麼與「全年共休幾天」，並說明為何多張卡金額相同；修正 iPhone 上卡片數字字型。</li>
+    <li>v2.2：輸入簡化：「你有多想放假」改成三選一（多拿錢／兩者平衡／多放假），金額滑桿收進「自己微調」；「沒休完的假怎麼處理」屬於公司規則，移進「公司規則」並改用白話選項。</li>
+    <li>v2.1：滑桿改為自訂樣式（iPhone 深色模式也看得清楚，已拉動部分顯示紅色）；手機上假期價值的金額移到滑桿上方，滑桿改為全寬。</li>
+    <li>v2.0：新增「最低天數內沒休完的假」三種處理（作廢／可換錢／必須遞延），不再強制遞延；輸入分成三步驟，規則收合；假期價值改為滑桿；已休天數加減按鈕；結果加入作廢天數與損失提醒；情境卡可點選套用；恢復預設規則。</li>
+    <li>v1.5：線圖橫軸從有效範圍開始；「你的安排」與最佳點重疊時標示。</li>
+    <li>v1.4：無異曲線圖移到第一頁，加入「往下滑輸入資料」提醒。</li>
+    <li>v1.3：結果摘要移到最上方，試算者改為卡片式，加入版本編號。</li>
+    <li>v1.2：改為通用版，可多位試算者。</li>
+    <li>v1.1：加入今年已休天數、遞延與換錢、情境分析。</li>
+    <li>v1.0：預算線與無異曲線試算。</li>
+  </ul>
+</footer>
+
+<script>
+{
+const VER='v2.10',KEY='leave-iso-v3';
+const $=id=>document.getElementById(id);
+$('ver').textContent=VER;$('ver2').textContent='休假獎金試算 '+VER+' 更新紀錄';
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const H=n=>Math.round(n*2)/2;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RULES={div:30,total:28,minD:14,dmax:14,t1d:10,t1:1600,t2:600,dv:600,retRate:1200,mode:'lose'};
+const D=()=>({name:'',salary:68452,taken:0,ret:0,v:1500,...RULES});
+let st={tab:0,p:[{...D(),name:'試算者 A'},{...D(),name:'試算者 B',salary:55000}],plan:[null,null]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>({...D(),...q}));s.plan=s.p.map((_,i)=>(s.plan||[])[i]||null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const P=()=>st.p[st.tab];
+
+const MODES=[['lose','不給錢','沒休也沒遞延就作廢'],['cash','照樣換錢','沒有最低天數，全部可換錢'],['defer','一定要遞延','沒休完的自動遞延到明年']];
+const PREFS=[[0,'多拿錢','能換錢的都換錢'],[1500,'兩者平衡','多休一天要夠值得才休'],[3000,'多放假','願意少拿一些錢換假期']];
+const COL={E:'var(--cE)',F:'var(--cF)',C:'var(--cC)',Z:'var(--cZ)',T:'var(--cT)'};
+
+/* ---------- model ---------- */
+const sub=(p,L)=>Math.min(L,p.t1d)*p.t1+Math.max(L-p.t1d,0)*p.t2;
+const capOf=p=>p.mode=='cash'?p.total:Math.max(p.total-p.minD,0);
+function ev(p,E,F,c){
+  const R=c.R,rest=H(R-E-F),C=Math.min(rest,capOf(p)),Z=H(rest-C);
+  const ok=rest>=-1e-9&&F<=p.dmax+1e-9&&!(p.mode=='defer'&&Z>1e-9);
+  const s=sub(p,p.taken+E),cash=C*c.dw,def=F*p.dv,retV=p.ret*p.retRate,money=s+cash+def+retV,T=p.taken+E+F;
+  return{E,F,C,Z,s,cash,def,retV,money,T,ok,lost:Z*c.dw,U:money+c.a*Math.log(1+T)};
+}
+function calc(p){
+  const c={dw:p.div?p.salary/p.div:0,a:p.v*(p.minD+1),R:Math.max(H(p.total-p.taken),0)};
+  const all=[];
+  for(let E=0;E<=c.R+1e-9;E+=.5)for(let F=0;F<=c.R-E+1e-9;F+=.5){const r=ev(p,E,F,c);if(r.ok)all.push(r)}
+  if(!all.length)all.push(ev(p,c.R,0,c));
+  const fr=new Map();
+  for(const r of all){const o=fr.get(r.T);if(!o||r.money>o.money+1e-6||(Math.abs(r.money-o.money)<1e-6&&r.F<o.F))fr.set(r.T,r)}
+  c.front=[...fr.values()].sort((a,b)=>a.T-b.T);
+  c.best=c.front.reduce((b,r)=>r.U>b.U+1e-6?r:b);
+  c.rich=c.front.reduce((b,r)=>r.money>b.money+1e-6?r:b);
+  c.mand=Math.max(p.minD-p.taken,0);
+  return c;
+}
+const plan4=r=>[`再休 ${r.E}`,r.F?`遞延 ${r.F}`:'',`換錢 ${r.C}`,r.Z?`作廢 ${r.Z}`:''].filter(Boolean).join('・');
+
+/* ---------- people ---------- */
+const tabs=$('tabs');
+function renderTabs(){
+  tabs.innerHTML=st.p.map((p,i)=>{const n=p.name||('試算者 '+(i+1)),ini=[...n.replace(/^試算者\s*/,'')][0]||'?';
+    return `<button role="tab" aria-selected="${i==st.tab}" data-i="${i}"><i>${esc(ini)}</i><span><b>${esc(n)}</b><small>已休 ${p.taken} 天・${fmt(calc(p).best.money)} 元</small></span></button>`}).join('')+'<button class="add" data-a="add">＋ 新增試算者</button>';
+  $('delP').style.display=st.p.length>1?'':'none';
+}
+tabs.onclick=e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.i!=null)st.tab=+t.dataset.i;
+  else if(t.dataset.a=='add'){st.p.push({...D(),name:'試算者 '+String.fromCharCode(65+st.p.length%26)});st.plan.push(null);st.tab=st.p.length-1}
+  save();renderAll(true)};
+$('delP').onclick=()=>{if(st.p.length<2)return;st.p.splice(st.tab,1);st.plan.splice(st.tab,1);st.tab=Math.max(0,st.tab-1);save();renderAll(true)};
+$('reset').onclick=()=>{Object.assign(P(),RULES);st.plan[st.tab]=null;save();renderAll(true)};
+
+/* ---------- inputs ---------- */
+const BASIC=[['name','稱呼','','text'],['salary','月薪','元'],['taken','今年已休天數','天','step'],['ret','去年保留、今年休掉','天','step'],['total','年度核給休假','天','step1']];
+const RULEF=[['minD','最低須休（或遞延）天數','天'],['dmax','最多可遞延','天'],['div','日薪＝月薪 ÷','' ],['t1d','高額補助天數上限','天'],['t1','前段補助','元/日'],['t2','超過部分補助','元/日'],['dv','今年遞延、明年休的補助（一般為600）','元/日'],['retRate','去年保留、今年休的補助（115年依公文為1,200）','元/日']];
+const fieldHTML=([k,l,u,t])=>`<div class="f" id="w_${k}"><label for="f_${k}">${l}<span class="tag"></span></label><div class="box">${t=='step'||t=='step1'?`<button type="button" data-d="${t=='step1'?-1:-0.5}" data-k="${k}" aria-label="${l}減少">−</button>`:''}<input id="f_${k}" data-k="${k}" type="${t=='text'?'text':'number'}" ${t=='text'?'':'inputmode="decimal" step="0.5" min="0"'}>${u?`<u>${u}</u>`:''}${t=='step'||t=='step1'?`<button type="button" data-d="${t=='step1'?1:0.5}" data-k="${k}" aria-label="${l}增加">＋</button>`:''}</div></div>`;
+$('fBasic').innerHTML=BASIC.map(fieldHTML).join('');
+$('fRules').innerHTML=RULEF.map(fieldHTML).join('');
+$('prefBox').innerHTML=PREFS.map(([v,l,d])=>`<label><input type="radio" name="pref" value="${v}"><b>${l}</b><small>${d}</small></label>`).join('');
+$('modeBox').innerHTML=MODES.map(([k,l,d])=>`<label><input type="radio" name="mode" value="${k}"><b>${l}</b><small>${d}</small></label>`).join('');
+function fillInputs(){const p=P();[...BASIC,...RULEF].forEach(([k])=>$('f_'+k).value=p[k]);
+  document.querySelectorAll('[name=mode]').forEach(r=>r.checked=r.value==p.mode);document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);$('vRange').value=p.v}
+
+const REQ=[['salary','月薪'],['taken','今年已休天數'],['ret','去年保留天數'],['pref','你比較想要']];
+function mark(k){const p=P();if(!REQ.some(r=>r[0]==k))return;p.done=[...new Set([...(p.done||[]),k])]}
+$('retZero').onclick=()=>{setField('ret',0);$('f_ret').value=0};
+function renderNeed(){
+  const p=P(),dn=p.done||[],left=REQ.filter(([k])=>!dn.includes(k));
+  REQ.forEach(([k])=>{const w=$('w_'+k),ok=dn.includes(k);w.classList.toggle('need',!ok);w.classList.toggle('ok',ok);w.querySelector('.tag').textContent=ok?'✓ 已填':'待填'});
+  $('prefHint').style.display=dn.includes('pref')?'none':'';
+  $('pfill').style.width=((REQ.length-left.length)/REQ.length*100)+'%';
+  $('ptxt').textContent=left.length?`還有 ${left.length} 處要填（共 ${REQ.length} 處）：${left.map(r=>r[1]).join('、')}`:`已完成 ${REQ.length}/${REQ.length}，結果已依你的資料計算 ✓`;
+  const g=$('godown');
+  if(left.length){g.href='#input';g.innerHTML=`往下滑，還有 ${left.length} 處要填 <span aria-hidden="true">↓</span>`}
+  else{g.href='#top';g.innerHTML='資料已填好 ✓ 回頂端看結果 <span aria-hidden="true">↑</span>'}
+}
+const setField=(k,val)=>{const p=P();mark(k);p[k]=k=='name'?val:Math.max(0,parseFloat(val)||0);
+  if(k=='taken'&&p.taken>p.total)p.taken=p.total;
+  if(['taken','total','minD','mode','dmax'].includes(k))st.plan[st.tab]=null;save();renderAll(false)};
+document.getElementById('input').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)setField(k,e.target.value)});
+document.getElementById('input').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=b.dataset.k;setField(k,H(Math.max(0,(+P()[k]||0)+ +b.dataset.d)));$('f_'+k).value=P()[k]});
+$('modeBox').addEventListener('change',e=>{P().mode=e.target.value;st.plan[st.tab]=null;save();renderAll(false)});
+$('prefBox').addEventListener('change',e=>{mark('pref');P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(true)});
+$('vRange').oninput=e=>{mark('pref');P().v=+e.target.value;st.plan[st.tab]=null;save();renderAll(false)};
+
+/* ---------- plan sliders ---------- */
+const sE=$('sE'),sF=$('sF');
+function cur(){const p=P(),c=calc(p);let pl=st.plan[st.tab];if(!pl){pl={E:c.best.E,F:c.best.F};st.plan[st.tab]=pl}
+  pl.E=Math.min(pl.E,c.R);pl.F=Math.min(pl.F,H(c.R-pl.E),p.dmax);return pl}
+const setPlan=(E,F)=>{st.plan[st.tab]={E,F};save();renderAll(false)};
+sE.oninput=()=>{const pl=cur();setPlan(+sE.value,Math.min(pl.F,H(calc(P()).R-sE.value)))};
+sF.oninput=()=>{const pl=cur();setPlan(Math.min(pl.E,H(calc(P()).R-sF.value)),+sF.value)};
+$('toMoney').onclick=()=>{const b=calc(P()).rich;setPlan(b.E,b.F)};
+$('toAllDefer').onclick=()=>{const p=P(),c=calc(p),F=Math.min(p.dmax,c.R),E=p.mode=='defer'?Math.max(H(c.R-F-capOf(p)),0):0;setPlan(E,F)};
+
+/* ---------- chart ---------- */
+const svg=$('chart');
+function draw(){
+  const p=P(),c=calc(p),W=svg.clientWidth||600,Ht=svg.clientHeight||250,m={l:52,r:12,t:16,b:32};
+  const pl=cur(),pr=ev(p,pl.E,pl.F,c);
+  const ms=c.front.map(r=>r.money).concat(pr.money),lo=Math.min(...ms),hi=Math.max(...ms),pad=(hi-lo)*.18||1500;
+  const y0=Math.max(0,lo-pad),y1=hi+pad,x0=Math.max(p.taken,Math.floor(Math.min(c.front[0].T,pr.T))-2,0),x1=Math.max(p.total,x0+1),span=x1-x0;
+  const X=L=>m.l+((L-x0)/span)*(W-m.l-m.r),Y=v=>m.t+(1-(v-y0)/(y1-y0))*(Ht-m.t-m.b);
+  let g='';
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${(v/1000).toFixed(1)}k</text>`}
+  const step=span>20?4:span>8?2:1;
+  for(let L=Math.ceil(x0);L<=x1;L+=step)g+=`<text x="${X(L)}" y="${Ht-14}" text-anchor="middle" font-size="12" fill="var(--mute)">${L}</text>`;
+  g+=`<text x="${W-m.r}" y="${Ht-1}" text-anchor="end" font-size="12" fill="var(--mute)">總假期天數（實休＋遞延）</text>`;
+  [p.t1d,p.minD].forEach(k=>{if(k>x0&&k<x1)g+=`<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${Ht-m.b}" stroke="var(--mute)" stroke-dasharray="3 4"/>`});
+  const curve=U=>{let d='';for(let i=0;i<=120;i++){const L=x0+span*i/120;d+=(d?'L':'M')+X(L).toFixed(1)+' '+Y(U-c.a*Math.log(1+L)).toFixed(1)}return d};
+  g+=`<clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${Ht-m.t-m.b}"/></clipPath><g clip-path="url(#cp)">`;
+  if(c.a>0){[-.08,.08].forEach(k=>g+=`<path d="${curve(c.best.U+k*(hi-lo+3000))}" fill="none" stroke="var(--acc)" stroke-opacity=".28" stroke-width="1.5"/>`);g+=`<path d="${curve(c.best.U)}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`}
+  g+='</g>';
+  if(c.front.length>1)g+=`<path d="${c.front.map((r,i)=>(i?'L':'M')+X(r.T).toFixed(1)+' '+Y(r.money).toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  g+=`<circle cx="${X(c.best.T)}" cy="${Y(c.best.money)}" r="9" fill="var(--pan)" stroke="var(--acc)" stroke-width="3"/><circle cx="${X(pr.T)}" cy="${Y(pr.money)}" r="4.5" fill="var(--acc2)"/>`;
+  const same=Math.abs(pr.T-c.best.T)<.01&&Math.abs(pr.money-c.best.money)<1,bx=X(c.best.T),an=bx>W*.6?'end':'start';
+  g+=`<text x="${bx+(an=='end'?-12:12)}" y="${Y(c.best.money)-10}" text-anchor="${an}" font-size="13" font-weight="700" fill="var(--acc)">${same?'建議＝你的安排':'建議 '+c.best.T+' 天'}</text>`;
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* ---------- render ---------- */
+function kvRows(p,c,r){
+  return [['日薪（換錢每日）',fmt(c.dw)],[`休假補助（今年共休 ${p.taken+r.E} 天）`,fmt(r.s)],[`換錢（${r.C} 天）`,fmt(r.cash)],
+    r.F?[`遞延 ${r.F} 天（明年領）`,fmt(r.def)]:null,r.Z?[`作廢 ${r.Z} 天`,'0']:null,p.ret?[`去年保留 ${p.ret} 天`,fmt(r.retV)]:null]
+    .filter(Boolean).map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')+`<span class="tot">合計</span><span class="tot">${fmt(r.money)} 元</span>`;
+}
+function renderAll(full){
+  if(full)fillInputs();
+  renderTabs();
+  const p=P(),c=calc(p),b=c.best,pl=cur(),pr=ev(p,pl.E,pl.F,c),cap=capOf(p);
+  // verdict
+  const same=Math.abs(pr.money-b.money)<1&&pr.E==b.E&&pr.F==b.F;
+  $('bestLbl').textContent=`${p.name||''}・剩 ${c.R} 天怎麼排（單位：天）`;
+  $('bestTiles').innerHTML=[['已休',p.taken,COL.T],['今年再休',pr.E,COL.E],['遞延',pr.F,COL.F],['換錢',pr.C,COL.C],pr.Z?['作廢',pr.Z,COL.Z]:null].filter(Boolean).map(([l,v,col])=>`<div style="background:${col}"><small>${l}</small><b>${v}</b></div>`).join('');
+  const t0=$('bestTiles').firstElementChild;if(t0){t0.title='點此修改已休天數';t0.onclick=()=>{$('input').scrollIntoView();setTimeout(()=>$('f_taken').focus(),400)}}
+  sE.max=c.R;sE.value=pl.E;sF.max=Math.max(0,Math.min(p.dmax,H(c.R-pl.E)));sF.value=pl.F;
+  $('oE').textContent=pl.E;$('oF').textContent=pl.F;
+  $('totLbl').textContent=same?'可領總額（建議安排）':'可領總額（你的安排）';
+  $('bestMoney').textContent=fmt(pr.money)+' 元';
+  const diff=c.rich.money-b.money;
+  $('bestNote').innerHTML=same?(diff<1?'<span class="pill">這就是建議，也是金額最高</span>':`<span class="pill">這就是建議</span> 只看錢可多領 ${fmt(diff)} 元，但少 ${b.T-c.rich.T} 天假`)
+    :`建議：${plan4(b)}，可領 ${fmt(b.money)} 元<button class="btn pri" id="toBest">套用建議</button>`;
+  const tb=$('toBest');if(tb)tb.onclick=()=>setPlan(b.E,b.F);
+  $('bestAlert').textContent=!pr.ok?(p.mode=='defer'?`公司規則為一定要遞延：還有 ${pr.Z} 天要休或遞延。`:`遞延超過上限 ${p.dmax} 天。`):pr.Z?`有 ${pr.Z} 天沒休也沒遞延會作廢，一毛都沒有。`:'';
+  $('kv').innerHTML=kvRows(p,c,pr);
+  $('chartTitle').textContent=(p.name||'')+'：預算線與無異曲線';
+  $('vLbl').textContent=`多休第 ${p.minD+1} 天假，對你值多少錢？`;
+  $('vOut').textContent=fmt(p.v)+' 元';
+  document.querySelectorAll('[name=pref]').forEach(r=>r.checked=(p.done||[]).includes('pref')&&+r.value==p.v);
+  // uses
+  const L=p.taken+pl.E,nextSub=L<p.t1d?p.t1:p.t2,cashVal=pr.Z>0?0:(pr.C>0?c.dw:0);
+  const opts=[['今年休',nextSub,'＋今年 1 天假',COL.E],['遞延',p.dv,'＋明年 1 天假',COL.F],['換錢',cashVal,cashVal?'沒有假':(pr.Z>0?'超過換錢上限，會作廢':'已無剩餘天數'),COL.C]],mx=Math.max(...opts.map(o=>o[1]),1);
+  $('uses').innerHTML=opts.map(([l,v,n,col])=>`<div><span>${l}<small>${n}</small></span><span class="bar"><b style="width:${v/mx*100}%;background:${col}"></b></span><b>${fmt(v)}</b></div>`).join('');
+  $('mrs').textContent=cashVal?`換錢 1 天 ${fmt(c.dw)} 元，今年休只拿 ${fmt(nextSub)} 元，所以多休 1 天的代價是 ${fmt(Math.max(c.dw-nextSub,0))} 元；遞延的代價是 ${fmt(Math.max(c.dw-p.dv,0))} 元（換到明年 1 天假）。`:`這幾天已經不能換錢，今年休領 ${fmt(nextSub)} 元、遞延領 ${fmt(p.dv)} 元，都比作廢好。`;
+  renderWhy(p,c,b,diff,cap);
+  // scenarios
+  const sc=[...new Set([0,p.t1d,p.minD,15,20,p.taken].map(x=>Math.min(x,p.total)))].sort((x,y)=>x-y);
+  $('cards').innerHTML=sc.map(t=>{const k=calc({...p,taken:t}),bb=k.best,yr=H(t+bb.E);
+    const next=[bb.E?`再休 ${bb.E} 天`:'',bb.F?`遞延 ${bb.F} 天`:'',bb.C?`換錢 ${bb.C} 天`:'',bb.Z?`作廢 ${bb.Z} 天`:''].filter(Boolean).join('、')||'沒有剩餘天數';
+    const why=p.mode!='cash'&&t<p.minD?`未滿 ${p.minD} 天的部分換不了錢，先休掉。`:t>yr-1e-9&&!bb.F?(t==0?'只看錢的結果；休息也有價值，記得照顧身體。':'不用再休，剩下全部換錢最划算。'):'';
+    return `<button class="card${t==p.taken?' now':''}" data-t="${t}"><h3>已休 ${t} 天${t==p.taken?'（目前）':''}</h3><div class="m">${fmt(bb.money)} 元</div><p class="go">接下來：${next}</p><p>全年共休 <b>${yr}</b> 天${bb.F?`＋遞延 ${bb.F} 天`:''}${why?'。'+why:''}</p></button>`}).join('');
+  $('cardsNote').textContent=(()=>{const ys=sc.map(t=>H(t+calc({...p,taken:t}).best.E));const mx=Math.max(...ys);const bt=H(calc({...p,taken:0}).best.T);return bt>0?`依你的偏好，全年最適合休約 ${bt} 天；還沒休到這個數的人，結果都一樣，只差剩下怎麼分。已經休超過的，多休的部分無法回收，金額會開始變少。`:'在目前規則與偏好下，休越少領越多；已經休掉的天數無法換回錢，所以已休越多，金額越低。'})();
+  // couple
+  const cs=st.p.map(q=>({q,k:calc(q)}));
+  $('couple').innerHTML=cs.map(({q,k})=>`<div><small>${esc(q.name)}</small><b>${fmt(k.best.money)}</b><small>${plan4(k.best)}</small></div>`).join('')+(cs.length>1?`<div><small>全部合計</small><b style="color:var(--acc)">${fmt(cs.reduce((s,x)=>s+x.k.best.money,0))}</b></div>`:'');
+  // table
+  $('tbl').innerHTML='<tr><th>總假期</th><th>再休</th><th>遞延</th><th>換錢</th><th>作廢</th><th>休假補助</th><th>換錢金額</th><th>遞延金額</th><th>可領總額</th><th>效用</th></tr>'+c.front.map(r=>`<tr class="${r.T==b.T?'hl':''}"><td>${r.T}</td><td>${r.E}</td><td>${r.F}</td><td>${r.C}</td><td>${r.Z||''}</td><td>${fmt(r.s)}</td><td>${fmt(r.cash)}</td><td>${fmt(r.def)}</td><td>${fmt(r.money)}</td><td>${fmt(r.U)}</td></tr>`).join('');
+  document.querySelectorAll('input[type=range]').forEach(r=>{const mx=+r.max||1;r.style.setProperty('--p',(r.value/mx*100)+'%')});
+  renderNeed();
+  draw();
+}
+function renderWhy(p,c,b,diff,cap){
+  const w=[];
+  w.push(`<p>今年已休 <b>${p.taken}</b> 天，剩 <b>${c.R}</b> 天。${p.mode=='cash'?'依你選的規則，剩下的每一天都可以換錢。':`規則上最多只能換錢 ${cap} 天，${c.mand>0?`所以至少還有 <b>${c.mand}</b> 天換不了錢，${p.mode=='lose'?'不休也不遞延就會作廢':'一定要休或遞延'}。`:'你已經休超過最低天數，剩下的都可以換錢。'}`}</p>`);
+  if(p.mode!='cash'&&c.mand>0){const hi=Math.max(Math.min(p.t1d,p.minD)-p.taken,0),lo=c.mand-hi;
+    w.push(`<p><b>換不了錢的這 ${c.mand} 天，今年休掉最划算。</b>${hi>0?`其中 ${hi} 天還在前 ${p.t1d} 天的高額區，今年休每天 ${fmt(p.t1)} 元，遞延只有 ${fmt(p.dv)} 元。`:''}${lo>0?`其餘 ${lo} 天今年休 ${fmt(p.t2)} 元、遞延 ${fmt(p.dv)} 元${p.t2==p.dv?'，金額相同，但今年休可以早拿錢，明年也不用先補休':''}。`:''}${p.mode=='lose'?` 如果都不休也不遞延，這些天直接作廢，一毛都沒有。`:''}</p>`)}
+  if(c.dw>p.t2)w.push(`<p><b>能換錢的天數，每多休一天都很貴。</b>換錢一天 ${fmt(c.dw)} 元，今年休只有 ${fmt(p.t2)}${p.taken<p.t1d?`～${fmt(p.t1)}`:''} 元，等於花 <b>${fmt(c.dw-p.t2)}</b> 元左右買一天假；遞延則是花 ${fmt(c.dw-p.dv)} 元買一天明年的假。只有這天假對你值這麼多時（例如出遊、身體需要休息），多休才划算。</p>`);
+  if(p.mode!='cash'&&p.taken>p.minD)w.push(`<p>你已經比最低天數多休了 <b>${H(p.taken-p.minD)}</b> 天，那是已經花掉的成本，不用再回頭想。現在只看剩下的 ${c.R} 天。</p>`);
+  w.push(`<p><b>結論：</b>依你的設定，建議 ${plan4(b)}，可領 <b>${fmt(b.money)}</b> 元${diff>=1?`；只看錢的話是 ${plan4(c.rich)}，可領 ${fmt(c.rich.money)} 元`:''}。調整上方「你比較想要？」，可以看到建議怎麼變。</p>`);
+  $('why').innerHTML=w.join('');
+}
+$('cards').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;P().taken=+b.dataset.t;st.plan[st.tab]=null;save();renderAll(true);$('input').scrollIntoView()};
+
+$('copy').onclick=async()=>{
+  const t=st.p.map(q=>{const r=calc(q).best;return `${q.name}：月薪 ${fmt(q.salary)}，已休 ${q.taken} 天，建議${plan4(r)}，可領 ${fmt(r.money)} 元`}).join('\n')+`\n（休假獎金試算 ${VER}）`;
+  const o=$('copied');
+  try{await navigator.clipboard.writeText(t);o.textContent='已複製'}catch(e){o.textContent='無法自動複製，請手動選取'}
+};
+renderAll(true);
+}
+</script>
+</body>
+</html>
