@@ -74,7 +74,7 @@ details.more summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:
 .kv .tot{border-top:1.5px solid var(--ink);padding-top:6px;font-size:17px}
 @media(max-width:600px){.verdict{padding:14px}.tiles{gap:6px}.tiles div{padding:7px 8px!important}.tiles b{font-size:clamp(17px,5.6vw,24px)!important}.tiles div{overflow:hidden}.tiles small{font-size:12px}}
 .sl{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:2px}
-.sl b{color:var(--ink);text-align:end;font-size:15px}
+.sl b{color:var(--ink);text-align:end;font-size:15px;font-variant-numeric:normal}
 .sl input[type=range]{height:38px}
 input[type=range]:focus-visible{outline:none}
 input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--accS)}
@@ -172,7 +172,7 @@ details.rules>summary small{font-weight:400;color:var(--mute);font-size:13px}
 
     <div class="step" id="w_pref"><em>2</em><h3>你比較想要？<span class="tag"></span></h3></div>
     <div class="seg3" id="prefBox" role="radiogroup" aria-label="偏好"></div>
-    <p class="hint" id="prefHint">還沒選之前，先以「兩者平衡」計算。</p>
+    <p class="hint" id="prefHint">還沒選之前，先以「多拿錢」計算。</p>
     <details class="more"><summary>自己微調</summary>
       <label for="vRange" style="font-size:14px;color:var(--mute)" id="vLbl"></label>
       <div class="vrow"><input type="range" id="vRange" min="0" max="4000" step="50"><output class="num" id="vOut" for="vRange"></output></div>
@@ -263,6 +263,7 @@ footer ul{margin:6px 0 0;padding-left:18px}
 <footer class="wrap">
   <b id="ver2"></b>
   <ul>
+    <li>v2.12：修正：改任何輸入（如去年保留天數、月薪）都會重算建議，不再卡在舊的手動安排；尚未選偏好時改以「多拿錢」計算；改版後自動清除舊的手動安排，避免沿用舊結果；滑桿數字字距修正。</li>
     <li>v2.11：修正：去年保留、今年休掉的天數也算進「最低須休天數」（例：去年保留 3.5＋今年已休 10.5＝14，剩下 17.5 天可全部換錢）；修正手機上色塊數字重疊。</li>
     <li>v2.10：第一頁結果卡加入「已休」天數色塊（點一下跳到輸入欄位）。</li>
     <li>v2.9：「年度核給休假」移到基本資料，附加減按鈕（每次 1 天），預設 28 天。</li>
@@ -286,17 +287,17 @@ footer ul{margin:6px 0 0;padding-left:18px}
 
 <script>
 {
-const VER='v2.11',KEY='leave-iso-v3';
+const VER='v2.12',KEY='leave-iso-v3';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VER;$('ver2').textContent='休假獎金試算 '+VER+' 更新紀錄';
 const fmt=n=>Math.round(n).toLocaleString('zh-TW');
 const H=n=>Math.round(n*2)/2;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RULES={div:30,total:28,minD:14,dmax:14,t1d:10,t1:1600,t2:600,dv:600,retRate:1200,mode:'lose'};
-const D=()=>({name:'',salary:68452,taken:0,ret:0,v:1500,...RULES});
+const D=()=>({name:'',salary:68452,taken:0,ret:0,v:0,...RULES});
 let st={tab:0,p:[{...D(),name:'試算者 A'},{...D(),name:'試算者 B',salary:55000}],plan:[null,null]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>({...D(),...q}));s.plan=s.p.map((_,i)=>(s.plan||[])[i]||null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.p)&&s.p.length){s.p=s.p.map(q=>{const r={...D(),...q};if(!(r.done||[]).includes('pref'))r.v=0;return r});s.plan=s.ver==VER?s.p.map((_,i)=>(s.plan||[])[i]||null):s.p.map(()=>null);s.tab=Math.min(s.tab||0,s.p.length-1);st=s}}catch(e){}
+const save=()=>{st.ver=VER;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const P=()=>st.p[st.tab];
 
 const MODES=[['lose','不給錢','沒休也沒遞延就作廢'],['cash','照樣換錢','沒有最低天數，全部可換錢'],['defer','一定要遞延','沒休完的自動遞延到明年']];
@@ -368,7 +369,7 @@ function renderNeed(){
 }
 const setField=(k,val)=>{const p=P();mark(k);p[k]=k=='name'?val:Math.max(0,parseFloat(val)||0);
   if(k=='taken'&&p.taken>p.total)p.taken=p.total;
-  if(['taken','total','minD','mode','dmax'].includes(k))st.plan[st.tab]=null;save();renderAll(false)};
+  if(k!='name')st.plan[st.tab]=null;save();renderAll(false)};
 document.getElementById('input').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)setField(k,e.target.value)});
 document.getElementById('input').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=b.dataset.k;setField(k,H(Math.max(0,(+P()[k]||0)+ +b.dataset.d)));$('f_'+k).value=P()[k]});
 $('modeBox').addEventListener('change',e=>{P().mode=e.target.value;st.plan[st.tab]=null;save();renderAll(false)});
